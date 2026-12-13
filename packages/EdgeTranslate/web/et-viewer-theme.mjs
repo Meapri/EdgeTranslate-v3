@@ -1,5 +1,7 @@
 // Theme and page-theme management for PDF.js viewer (EdgeTranslate overlay)
 
+import { dismissMenus } from './et-viewer-menus.js';
+
 const prefersDark = () => {
   try {
     const m = matchMedia('(prefers-color-scheme: dark)');
@@ -124,18 +126,7 @@ export function setupThemeToggle() {
 
   const hideOtherMenus = () => {
     try {
-      const others = document.querySelectorAll('.doorHanger, .doorHangerRight, .menu');
-      for (const el of others) {
-        if (el === menu) continue;
-        el.classList.add('hidden');
-        const id = el.id;
-        if (id) {
-          const controller = document.querySelector(`[aria-controls="${CSS.escape(id)}"]`);
-          if (controller && controller.getAttribute('aria-expanded') === 'true') {
-            controller.setAttribute('aria-expanded', 'false');
-          }
-        }
-      }
+      dismissMenus({ except: menu, skipHidden: false });
     } catch {}
   };
 

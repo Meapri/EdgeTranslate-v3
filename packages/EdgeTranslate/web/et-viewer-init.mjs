@@ -2,6 +2,7 @@
 import * as PDFJS from '../build/build/pdf.mjs';
 import { applyEarlyThemeFromStorageAndSystem, applyEarlyPageTheme, setupThemeToggle } from './et-viewer-theme.mjs?v=20260509-pdf-ui-goal3';
 import { setupSecondaryToolbarScroll } from './et-viewer-secondary-toolbar.mjs';
+import { dismissMenus, isDismissibleMenu } from './et-viewer-menus.js';
 import {
   decodePdfViewerUrlParam,
   parsePdfTarget,
@@ -224,28 +225,15 @@ async function readPdfBlob(url) {
 
   // Close any open PDF.js doorhangers/menus when clicking the background
   const setupGlobalMenuDismissal = () => {
-    const isMenuElement = (el) => !!(el && el.classList && (el.classList.contains('menu') || el.classList.contains('doorHanger') || el.classList.contains('doorHangerRight')));
     const closeAllMenus = () => {
       try {
-        const menus = document.querySelectorAll('.menu, .doorHanger, .doorHangerRight');
-        for (const el of menus) {
-          if (el.classList && !el.classList.contains('hidden')) {
-            el.classList.add('hidden');
-            const id = el.id;
-            if (id) {
-              const controller = document.querySelector(`[aria-controls="${CSS.escape(id)}"]`);
-              if (controller && controller.getAttribute('aria-expanded') === 'true') {
-                controller.setAttribute('aria-expanded', 'false');
-              }
-            }
-          }
-        }
+        dismissMenus();
       } catch {}
     };
     const onPointerDown = (e) => {
       let node = e.target;
       while (node) {
-        if (isMenuElement(node)) return; // Click inside an open menu → don't auto-close
+        if (isDismissibleMenu(node)) return; // Click inside an open menu → don't auto-close
         node = node.parentNode;
       }
       closeAllMenus();
